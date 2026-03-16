@@ -1,59 +1,50 @@
-📌 Aprendizagem por Projetos Integrados
+📌 Integrated Project-Based Learning (API)
 
-Semestre: 2025-2
-Parceiro: SIATT
-Período / Curso: 5º BD (Banco de Dados) Noturno
-👨‍🏫 Professores
+    Semester: 2025-2
+    Partner: SIATT
+    Period / Course: 5th Semester – Database (Night Shift)
 
-    Professor M2: Eduardo sakaue 
+👨‍🏫 Professors
+
+    Professor M2: Eduardo Sakaue
     Professor P2: Juliana Pasquini
 
-🎯 Tema do Semestre
+🎯 Semester Theme
 
-    1) Aplicação Web com Dashboard ou 2) Projeto e Implementação de Data Warehouse (Será mantido um dos temas conforme o preenchimento do desafio e requisitos apresentados para os alunos.)
+    Web Application with Dashboard OR 2) Design and Implementation of a Data Warehouse. (The final theme will be maintained based on the fulfillment of the challenge and requirements presented to the students).
 
-🏆 Título do Desafio: Synthesi
+🏆 Challenge Title: Synthesi
+Analytical Environment for Project Data Centralization and Governance
 
-Ambiente Analítico para Centralização e Governança de Dados de Projetos
-📖 Descrição do Desafio
+📖 Challenge Description
+The project arises from the need to solve information fragmentation in large engineering/management programs. The challenge consists of:
+- Unifying Dispersed Data: Consolidating information currently isolated in different spreadsheets and systems (Purchasing, HR/Hours, and Supplies).
+- Analytical Transformation: Converting raw CSV data into a Data Warehouse structure (Facts and Dimensions) that allows for complex performance calculations.
+- Management Visibility: Replacing manual information searches with a centralized environment where cost and material status are just a click away.
 
-O projeto nasce da necessidade de resolver a fragmentação de informações em grandes programas de engenharia/gestão. O desafio consiste em:
+✅ Project Objective
+To build a data intelligence platform focused on project control:
+- Integration and Normalization: Create a processing engine that receives dispersed files and organizes them into an integrated relational database.
+- Precision Financial Control: Automate the summation of material expenses and labor efforts to generate the actual cost per project (US-1).
+- Supply Pipeline Monitoring: Track the lifecycle of materials, from request to receipt, highlighting items that impact the schedule (US-2).
+- Hierarchical Navigation: Implement a dashboard that allows managers to switch instantly between macro views (Programs) and micro views (Projects and Tasks) (US-7).
+- Tracking Dashboard: Create visual interfaces that demonstrate inventory health, supplier efficiency, and task progress (US-3, US-4, and US-5).
 
-    Unificar Dados Dispersos: Consolidar informações que hoje estão isoladas em diferentes planilhas e sistemas (Compras, RH/Horas e Suprimentos).
-
-    Transformação Analítica: Converter dados brutos de CSVs em uma estrutura de Data Warehouse (Fatos e Dimensões) que permita cálculos complexos de performance.
-
-    Visibilidade Gerencial: Substituir a busca manual por informações por um ambiente centralizado onde o status de custos e materiais esteja a apenas um clique.
-
-✅ Objetivo do Projeto
-
-Construir uma plataforma de inteligência de dados focada em controle de projetos:
-
-    Integração e Normalização: Criar um motor de processamento que receba arquivos dispersos e os organize em uma base de dados relacional íntegra.
-
-    Controle Financeiro de Precisão: Automatizar a soma de gastos com materiais e esforços de mão de obra para gerar o custo real por projeto (US-1).
-
-    Monitoramento de Pipeline de Suprimentos: Rastrear o ciclo de vida dos materiais, desde a solicitação até o recebimento, destacando itens que impactam o cronograma (US-2).
-
-    Navegação Hierárquica: Implementar um painel que permita ao gestor transitar entre a visão macro (Programas) e a visão micro (Projetos e Tarefas) de forma instantânea (US-7).
-
-    Dashboard de Acompanhamento: Criar interfaces visuais que demonstrem a saúde do estoque, a eficiência dos fornecedores e o andamento das tarefas (US-3, US-4 e US-5).
-
-🔹 Requisitos Funcionais
-ID | Funcionalidade | Descrição | Prioridade
--- | -- | -- | --
-RF-1 | Importação e normalização de Dados | Permitir que dados possam ser importados a partir de arquivos csv e sejam convertidos para dimensões e fatos do banco. | Alta
-RF-2 | Processamento de Horas Totais | Deve calcular horas totais trabalhadas de um projeto. | Alta
-RF-3 | Painel de projetos centralizados | Lista todos os projetos e programas cadastrados em uma unica tela | Alta
-RF-4 | Filtragem por Programa | O sistema deve permitir que os dados de cada tela possam ser filtrados por programas além de apenas um projeto. | Média
-RF-5 | Busca de projetos | O sistema Possui um campo de pesquisa para localizar e pesquisar projetos | Alta
-RF-6 | Custo total por projeto | O sistema deve calcular o valor de todos os materiais empenhados em um projeto e demonstra-lo junto com horas totais trabalhadas | Alta
-RF-7 | Visualização de Pipeline de compra | A aplicação deve exibir informações sobre o fluxo de materiais pedidos e recebidos | Alta
-RF-8 | Alerta de entregas atrasadas | O sistema deve conter informações de materiais que ultrapassaram a previsão de entrega e não foram recebidas | Alta
-RF-9 | Gestão de estoque de projeto | A aplicação precisa exibir informações da quantidade de materiais no estoque | Media
-RF-10 | Monitorar prioridades | O sistema deve possuir um filtro de pedidos de prioridade "Urgente" ou "Alta" não entregues. | Baixa
-RF-11 | Lista de status de tarefas | A aplicação deve possuir uma exibição das tarefas de cada projeto | Baixa
-RF-12 | Indicadores de produtividade | O sistema deve monitorar os engenheiros e disponibilizar uma porcentagem de produtividade comparando horas estimadas com horas trabalhadas para finalizar uma tarefa | Baixa
-RF-13 | Dados de fornecedores | A aplicação deve fornecer dados dos fornecedores, como tempo de entrega, histórico de atraso frequente e preço | Media
-RF-14 | Importação de dados feita pelo gestor | O sistema deve permitir o gestor importar arquivos .csv para novos projetos | Media
+🔹 Functional Requirements
+| ID    | Functionality                     | Description                                                                                                                                       | Priority |
+| ----- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| RF-1  | Data Import and Normalization     | Allow data to be imported from CSV files and converted into database dimensions and facts.                                                        | High     |
+| RF-2  | Total Hours Processing            | Must calculate total hours worked on a project.                                                                                                   | High     |
+| RF-3  | Centralized Projects Panel        | List all registered projects and programs on a single screen.                                                                                     | High     |
+| RF-4  | Program Filtering                 | The system must allow data on each screen to be filtered by programs in addition to individual projects.                                          | Medium   |
+| RF-5  | Project Search                    | The system must feature a search field to locate and search for projects.                                                                         | High     |
+| RF-6  | Total Cost per Project            | The system must calculate the value of all materials committed to a project and display it alongside total hours worked.                          | High     |
+| RF-7  | Purchasing Pipeline Visualization | The application must display information about the flow of ordered and received materials.                                                        | High     |
+| RF-8  | Late Delivery Alerts              | The system must contain information about materials that have exceeded the delivery forecast and have not been received.                          | High     |
+| RF-9  | Project Inventory Management      | The application needs to display information on the quantity of materials in stock.                                                               | Medium   |
+| RF-10 | Priority Monitoring               | The system must have a filter for "Urgent" or "High" priority orders that have not been delivered.                                                | Low      |
+| RF-11 | Task Status List                  | The application must have a display for each project's tasks.                                                                                     | Low      |
+| RF-12 | Productivity Indicators           | The system must monitor engineers and provide a productivity percentage by comparing estimated hours with actual hours worked to complete a task. | Low      |
+| RF-13 | Supplier Data                     | The application must provide supplier data, such as delivery time, frequent delay history, and price.                                             | Medium   |
+| RF-14 | Data Import by Manager            | The system must allow the manager to import .csv files for new projects.                                                                          | Medium   |
 
