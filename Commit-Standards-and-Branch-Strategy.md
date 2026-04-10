@@ -1,7 +1,7 @@
 # Commit Standards and Branch Strategy
 
 ## 1. General information
-- The entire team workflow must be in English: commits, branch names, pull request names, pull request descriptions, and review comments.
+- The entire team workflow must be in English: commits (including body and description), branch names, pull request names and pull request descriptions.
 - Commit messages must be written in lowercase, following the format defined in this document.
 - The team follows the Conventional Commits standard, adapted to the rules in this document.
 
