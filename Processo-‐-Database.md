@@ -1,9 +1,8 @@
 <!-- Em nome da prática / função se especifica se é Processo ou DevOps -->
-# Template de Documentação – [Nome da Prática/Função] | [Nome da Equipe]
+# Template de Documentação – [Nome da Prática/Função] | SQLutions
 
 ## Introdução
-
-[Descreva resumidamente o objetivo desta prática/documento dentro da equipe.]
+Este documento detalha o papel e as responsabilidades operacionais de **[Nome da Função]** dentro da equipe SQLutions.
 
 ---
 
@@ -11,44 +10,37 @@
 ## 1. Dimensão: **[Processo]** 
 
 ### 1.1 Fluxo de Trabalho
-
-* **Descrição:**
-  [Descreva o fluxo de trabalho correspondente. Ex: como funciona a validação, quais são os gatilhos, passos executados, etc.]
-
----
-
-### 1.2 Tecnologias
-
-* **Descrição:**
-  [Liste as tecnologias utilizadas para a prática (ex: linguagens, frameworks, ferramentas de CI/CD, banco de dados, etc).]
-
-* **Finalidade:**
-  [Explique o motivo de uso de cada uma no contexto do projeto.]
-
-* **Justificativa:**
-  [Justifique a escolha da tecnologia em relação a outras alternativas, experiência da equipe ou requisitos do projeto.]
-
-* **Critérios de aceite:**
-
-  * [Critério de aceite 1 - Ex: Ferramenta configurada e rodando sem erros.]
-  * [Critério de aceite 2]
+* **Descrição da Rotina:**
+  [Detalhe o passo a passo das atividades desta função. Como uma nova demanda chega até os responsáveis? Como ela é analisada, executada e, finalmente, dada como concluída? Seja claro para que toda a equipe entenda a organização do trabalho.]
 
 ---
 
-### 1.3 Implementação
+### 1.2 Tecnologias Empregadas
+* **Inventário de Ferramentas:**
+  [Mapeie os sistemas, softwares, frameworks ou plataformas de acompanhamento adotados por esta rotina.]
 
-* **Descrição:**
-  [Descreva como as entregas são disponibilizadas e validadas dentro do ambiente da equipe, garantindo que estejam prontas para uso e alinhadas aos padrões definidos.]
+* **Propósito de Uso:**
+  [Explique o papel de cada ferramenta na rotina da equipe. Como elas dão suporte direto ao trabalho operacional?]
 
-* **Critérios de aceite:**
+* **Por que foram escolhidas:**
+  [Justifique a adoção destas tecnologias. Elas facilitam a integração, aumentam a qualidade ou otimizam o tempo da equipe?]
 
-  * [Critério 1 - Ex: Garantir que a integração não quebre o branch principal]
-  * [Critério 2]
-  * [Critério 3]
+* **Critérios de Aceite:**
+  * [Ex: A ferramenta deve estar homologada e adotada por toda a equipe.]
+  * [Ex: A sua utilização deve ser estável e os acessos devem estar claros para os membros.]
 
 ---
 
-### 1.4 Testes
+### 1.3 Entrega e Implementação
+* **Descrição do Fechamento:**
+  [Descreva de que maneira as atividades desta função são validadas e formalmente entregues. Como o time tem certeza de que o trabalho atendeu aos padrões estabelecidos e está pronto para uso?]
 
-* **Descrição:**
-  [Descreva os testes aplicados relacionados a este processo. Ex: tipos de testes executados, o que eles validam, como garantem a integridade ou funcionamento correto após alterações, etc.]
+* **Critérios de Aceite da Entrega:**
+  * [Ex: Os requisitos iniciais da demanda foram integralmente atendidos.]
+  * [Ex: A entrega foi documentada, disponibilizada no local correto e pode ser rastreada.]
+
+---
+
+### 1.4 Procedimentos de Teste e Validação
+* **Descrição da Checagem:**
+  [Relate quais verificações de qualidade ou métodos de teste são aplicados nesta rotina (por exemplo: Code Reviews, verificações manuais, testes automatizados ou checklists). O objetivo é esclarecer como a função se previne contra erros antes de finalizar a tarefa.]
