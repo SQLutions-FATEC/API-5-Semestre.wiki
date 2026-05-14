@@ -1,56 +1,38 @@
-<!-- Validar a estruturação do arquivo para DevOps -->
 
-<!-- Em nome da prática / função se especifica se é Processo ou DevOps -->
-# Template de Documentação – [Nome da Prática/Função] | [Nome da Equipe]
+> **Diretrizes: O que Deve Ser Documentado Nesta Seção**
+>
+> Esta área é dedicada a explicar o papel técnico de uma função específica (Database, CI/CD, Infraestrutura, etc.) dentro do ecossistema de DevOps da equipe. O foco aqui é a automação, integração contínua, entrega contínua e a estabilidade técnica.
+> 
+> A documentação deve sempre registrar os parâmetros essenciais para o funcionamento do ambiente, tais como:
+> - **Automação e Pipelines:** Configurações necessárias e requisitos técnicos para manter integrações e deploys operando de forma contínua.
+> - **Confiabilidade:** Controles que asseguram a disponibilidade, observabilidade e resiliência dos sistemas.
+> - **Segurança e Acessos:** Padrões mínimos de segurança, gestão de permissões e políticas do ambiente.
+> - **Infraestrutura e Monitoramento:** Condições indispensáveis para manter a operação saudável, incluindo alertas, logs e gestão de recursos.
+> 
+> **Em resumo:** esta seção detalha os requisitos e parâmetros técnicos que garantem que a função contribua para um ambiente automatizado, estável e seguro.
+>
+> <br/>
+
+---
+
+# Template de DevOps – [Nome da Prática/Função] | SQLutions
 
 ## Introdução
-
-[Descreva resumidamente o objetivo desta prática/documento dentro da equipe.]
-
----
-
-<!-- Abaixo descreve qual é a dimensão do processo [ processo ou devops] -->
-## 1. Dimensão: **[Processo]** 
-
-### 1.1 Fluxo de Trabalho
-
-* **Descrição:**
-  [Descreva o fluxo de trabalho correspondente. Ex: como funciona a validação, quais são os gatilhos, passos executados, etc.]
+Este documento estabelece os parâmetros e requisitos técnicos de **[Nome da Função – ex: Database, CI/CD, Monitoramento]** dentro da dimensão de DevOps da equipe SQLutions.
 
 ---
 
-### 1.2 Tecnologias
+## 1. Dimensão: DevOps
 
-* **Descrição:**
-  [Liste as tecnologias utilizadas para a prática (ex: linguagens, frameworks, ferramentas de CI/CD, banco de dados, etc).]
-
-* **Finalidade:**
-  [Explique o motivo de uso de cada uma no contexto do projeto.]
-
-* **Justificativa:**
-  [Justifique a escolha da tecnologia em relação a outras alternativas, experiência da equipe ou requisitos do projeto.]
-
-* **Critérios de aceite:**
-
-  * [Critério de aceite 1 - Ex: Ferramenta configurada e rodando sem erros.]
-  * [Critério de aceite 2]
+### 1.1 Visão Geral do Ambiente
+* **Objetivo:**
+  [Descreva o papel desta função no contexto de DevOps. Como ela contribui para manter os sistemas da equipe operando de forma contínua, automatizada e segura?]
 
 ---
 
-### 1.3 Implementação
+### 1.2 Parâmetros e Condições de Funcionamento
+* **Requisitos Técnicos:**
+  [Mapeie as configurações, infraestrutura e condições essenciais para que esta função opere corretamente (ex: variáveis de ambiente, acessos, limites de recursos, etc.).]
 
-* **Descrição:**
-  [Descreva como as entregas são disponibilizadas e validadas dentro do ambiente da equipe, garantindo que estejam prontas para uso e alinhadas aos padrões definidos.]
-
-* **Critérios de aceite:**
-
-  * [Critério 1 - Ex: Garantir que a integração não quebre o branch principal]
-  * [Critério 2]
-  * [Critério 3]
-
----
-
-### 1.4 Testes
-
-* **Descrição:**
-  [Descreva os testes aplicados relacionados a este processo. Ex: tipos de testes executados, o que eles validam, como garantem a integridade ou funcionamento correto após alterações, etc.]
+* **Políticas de Automação e Segurança:**
+  [Descreva as regras aplicadas para garantir a estabilidade e segurança (ex: quem tem permissão para aprovar PRs, como são geridos os segredos, quais alertas devem estar ativos).]
