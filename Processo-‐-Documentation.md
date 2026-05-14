@@ -1,4 +1,3 @@
-> <br/>
 > **Diretrizes: O que Deve Ser Documentado Nesta Seção**
 > 
 > Esta área é dedicada a descrever como a equipe executa o seu trabalho do ponto de vista operacional, mapeando o passo a passo das atividades e o fluxo das tarefas. O foco aqui é exclusivamente a nossa forma de trabalhar. Temas de DevOps (como estratégias de branch, padrões de commit e configurações de pipeline) não devem ser incluídos.

@@ -1,4 +1,3 @@
-
 > **Diretrizes: O que Deve Ser Documentado Nesta Seção**
 >
 > Esta área é dedicada a explicar o papel técnico de uma função específica (Database, CI/CD, Infraestrutura, etc.) dentro do ecossistema de DevOps da equipe. O foco aqui é a automação, integração contínua, entrega contínua e a estabilidade técnica.
