@@ -9,7 +9,7 @@ Este documento estabelece os parâmetros e requisitos técnicos de **Testes Unit
 
 ### 1.1 Visão Geral do Ambiente
 * **Objetivo:**
-- Os Testes Unitários atuam como a primeira linha de defesa e o principal Quality Gate (Portão de Qualidade) automatizado dentro da esteira de Integração Contínua (CI) da SQLutions. Eles têm o papel de validar isoladamente as menores unidades de código manipuláveis do sistema — como funções utilitárias de formatação, métodos de serviços de API e componentes visuais individuais — garantindo o determinismo lógico. Ao rodarem automaticamente a cada alteração, os testes unitários fornecem feedback instantâneo aos desenvolvedores, impedindo que defeitos lógicos ou regressões de bugs antigos alcancem os ambientes de homologação e produção (como a instância EC2 na nuvem), reduzindo drasticamente o custo de manutenção do software.
+- Os Testes Unitários atuam como a primeira validação de funcionamento e o principal Quality Gate automatizado dentro da esteira de Integração Contínua (CI). Eles têm o papel de validar isoladamente as menores unidades de código manipuláveis do sistema — como funções utilitárias de formatação, métodos de serviços de API e componentes visuais individuais — garantindo o determinismo lógico. Ao rodarem automaticamente a cada alteração, os testes unitários fornecem feedback instantâneo aos desenvolvedores, impedindo que defeitos lógicos ou regressões de bugs antigos alcancem os ambientes de homologação e produção (como a instância EC2 na nuvem), reduzindo drasticamente o custo de manutenção do software.
 
 ---
 
