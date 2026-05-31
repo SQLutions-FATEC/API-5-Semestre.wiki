@@ -12,7 +12,7 @@ Este documento detalha o papel e as responsabilidades operacionais de Testes uni
 ### 1.1 Fluxo de Trabalho
 * **Descrição da Rotina:**
   A rotina de testes de integração é iniciada imediatamente após a estabilização lógica e homologação individual das unidades de código (através de testes unitários bem-sucedidos). O fluxo processual desenvolve-se mediante as seguintes etapas:
- 1. **Análise de Dependências e Contratos**: O responsável de QA ou de Engenharia de Software analisa a demanda e mapeia os pontos de acoplamento do sistema, tais como a comunicação entre os endpoints do Back-end e os esquemas da base de dados, ou o consumo de dados lógicos do Axios por parte das telas e gráficos do Front-end.
+ 1. **Análise de Dependências e Contratos**: O responsável de testes analisa a demanda e mapeia os pontos de acoplamento do sistema, tais como a comunicação entre os endpoints do Back-end e os esquemas da base de dados, ou o consumo de dados lógicos do Axios por parte das telas e gráficos do Front-end.
  2. **Modelagem de Cenários Integrados**: São desenhados roteiros que testam a transferência de dados e os efeitos colaterais entre múltiplos subsistemas, garantindo que alterações numa camada não corrompam os contratos de interface das demais.
  3. **Escrita da Automação**: Codificam-se os testes simulando interações de subsistemas completos, recorrendo a infraestruturas e ambientes temporários para testar o comportamento do sistema de forma fidedigna ao ambiente de produção.
  4. **Fusão e Conclusão**: O código é validado localmente e integrado ao pipeline global, servindo de barreira de qualidade antes de qualquer avanço para homologação final.
