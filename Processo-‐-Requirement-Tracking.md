@@ -42,9 +42,9 @@ Este documento detalha o papel e as responsabilidades operacionais de **Requirem
 
 * **Propósito de Uso:**
 
-  - O **Jira:** realiza a organização do backlog e das sprints da equipe, além do acompanhamento das tarefas através dos identificadores únicos de cada card.
-  - O **GitHub:** é responsável pelo armazenamento e versionamento do código-fonte, onde também ocorre o gerenciamento de branches e Pull Requests.
-  - O **Conventional Commits:** contribuiu para melhor rastreabilidade de cada card através de mensagens padronizadas de commit. 
+  - O **Jira** realiza a organização do backlog e das sprints da equipe, além do acompanhamento das tarefas através dos identificadores únicos de cada card.
+  - O **GitHub** é responsável pelo armazenamento e versionamento do código-fonte, onde também ocorre o gerenciamento de branches e Pull Requests.
+  - O **Conventional Commits** contribui para melhor rastreabilidade de cada card através de mensagens padronizadas de commit. 
 
 * **Por que foram escolhidas:**
   O Jira e o Github foram escolhidos devido a utilização da equipe em API's passadas, onde podemos rastrear com precisão os cards devido a integração entre eles. O Conventional Commits tem o objetivo de padronizar os commits e facilitar o processo de rastreamento entre a equipe. 
