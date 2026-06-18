@@ -90,13 +90,15 @@ Para identificar com clareza a causa raiz de uma brusca queda de performance, o 
 ### 1.6 Execução dos Testes de Carga
 
 Todos os comandos devem ser executados a partir do diretório onde o Locust está configurado.
+
 **Aviso:** Executado a partir do processador Ryzen 5600GT, Altere o numero de threads após o '-c' conforme seu próprio processador afim de garantir consistência nos testes e não ter concorrência entre processos.
+
 É possível rodar sem esta parte do comando mas os testes podem não ser consistentes
 
 #### 1.6.1 Modo interface gráfica
 ```bash
 # Isola as threads 8 a 11 do processador para rodar o gerador de estresse sem afetar a aplicação
-taskset -c 8-11 locust -f deploy/monitoring/performace_tests/locustfile.py
+taskset -c 8-11 locust -f deploy/monitoring/performance_tests/locustfile.py
 ```
 
 Explicação:
@@ -106,7 +108,7 @@ Abrir http://localhost:8089 no navegador para configurar o teste.
 
 #### 1.6.2 Modo sem interface
 ```bash
-taskset -c 8-11 locust -f deploy/monitoring/performace_tests/locustfile.py --headless -u 50 -r 5 -t 10m --host=http://localhost:8000
+taskset -c 8-11 locust -f deploy/monitoring/performance_tests/locustfile.py --headless -u 50 -r 5 -t 10m --host=http://localhost:8000
 ```
 
 Explicação das flags:
@@ -115,13 +117,6 @@ Explicação das flags:
   - -r 5: Define a taxa de subida (Spawn Rate). Sobe 5 novos usuários por segundo até atingir 50.
   - -t 10m: O teste roda por 10 minutos e para sozinho.
   - --host: Diz para o Locust qual é a URL do container Docker do seu backend Python.
-
----
-
-Comando | O que faz no Ambiente
--- | --
-locust -f locustfile.py | Inicia o servidor web do Locust na porta padrão 8089.
---headless -u 50 -r 5 -t 10m | Executa o teste de carga direto pelo terminal (sem interface gráfica), injetando 50 usuários com taxa de subida de 5 usuários por segundo, durante 10 minutos.
 
 ---
 
