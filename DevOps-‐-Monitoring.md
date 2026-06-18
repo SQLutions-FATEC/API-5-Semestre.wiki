@@ -116,5 +116,7 @@ Os dados obtidos através do cruzamento entre Locust e Grafana servem para afuni
 
 #### 1.7.1 Testes executados
 A partir da volumetria máxima estável encontrada no pior cenário de hardware emulado (0.5 CPU / 512MB RAM), é possível aplicar algumas técnicas de escalonamento, por exemplo:
+
     - Escalonamento Vertical: Se 0.5 vCPU suporta com segurança X requisições estáveis por segundo, a migração para instâncias de produção com vCPUs dedicadas deve seguir a proporção matemática estimada.
+
     - Escalonamento Horizontal: Configuração de gatilhos (Triggers) de Auto-scaling em serviços de containers na nuvem (ex: AWS Fargate ou Azure Container Apps) para instanciar novos containers idênticos sempre que o monitoramento do Prometheus registrar CPU Throttling acima de um limite seguro por mais de 2 minutos.
