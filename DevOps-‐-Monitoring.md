@@ -34,7 +34,7 @@ Este documento estabelece os parâmetros e requisitos técnicos de **Monitoramen
 O arquivo de configuração centralizado que define os limites físicos do ambiente de testes é o docker-compose.yml.
 Abaixo está um exemplo das configurações utilizadas para realizar os testes.
 
-**Aviso:** O exemplo a seguir utiliza a cpu Ryzen 5 5600GT, adaptações para o processador utilizado localmente serão necessárias, explicarei a seguir o que cada linha importante faz para alteração manual do arquivo.
+**Aviso:** O exemplo a seguir utiliza a cpu Ryzen 5 5600GT, adaptações para o processador utilizado localmente podem ser necessárias, explicarei a seguir o que cada linha importante faz para alteração manual do arquivo.
 ```yaml
 version: '3.8'
 
@@ -46,7 +46,6 @@ services:
         limits:
           cpus: '1.0'
           memory: 1G
-    cpuset: "4,5" 
 
   web_app:
     build: ./backend
@@ -58,7 +57,6 @@ services:
         limits:
           cpus: '0.5'
           memory: 512M
-    cpuset: "6,7"
 ```
 ---
 
@@ -67,7 +65,6 @@ Diretiva | Função Técnica | Impacto no Diagnóstico de Gargalos
 cpus: '0.5' | Limita o container Python a meio núcleo de CPU. | Permite validar se o código sofre com CPU Throttling ou processamento ineficiente de JSON/Dados.
 memory: 512M | Estipula o teto máximo de memória RAM do app. | Expõe vazamentos de memória (Memory Leaks) e picos de latência causados pelo comportamento do Garbage Collector do Python.
 DATABASE_POOL_SIZE=5 | Limita a quantidade de conexões ativas com o banco. | Simula a escassez do Free Tier e valida se as requisições estão empilhando por falta de conexão disponível.
-cpuset: "6,7" | Amarra o container a threads de hardware específicas. | Garante que o teste de estresse seja fiel e não sofra interferência de processos externos do sistema operacional.
 
 ### 1.4 Estrutura de Pastas e Responsabilidades
 As pastas de importancia para o monitoramento ficam dentro da pasta deploy do repositório do backend do projeto, elas são:
@@ -93,11 +90,32 @@ Para identificar com clareza a causa raiz de uma brusca queda de performance, o 
 ### 1.6 Execução dos Testes de Carga
 
 Todos os comandos devem ser executados a partir do diretório onde o Locust está configurado.
+**Aviso:** Executado a partir do processador Ryzen 5600GT, Altere o numero de threads após o '-c' conforme seu próprio processador afim de garantir consistência nos testes e não ter concorrência entre processos.
+É possível rodar sem esta parte do comando mas os testes podem não ser consistentes
 
+#### 1.6.1 Modo interface gráfica
 ```bash
 # Isola as threads 8 a 11 do processador para rodar o gerador de estresse sem afetar a aplicação
-taskset -c 8-11 locust -f tests/performance/locustfile.py
+taskset -c 8-11 locust -f deploy/monitoring/performace_tests/locustfile.py
 ```
+
+Explicação:
+  - locust -f locustfile.py: Inicia o servidor web do Locust na porta padrão 8089.
+
+Abrir http://localhost:8089 no navegador para configurar o teste.
+
+#### 1.6.2 Modo sem interface
+```bash
+taskset -c 8-11 locust -f deploy/monitoring/performace_tests/locustfile.py --headless -u 50 -r 5 -t 10m --host=http://localhost:8000
+```
+
+Explicação das flags:
+  - --headless: Desativa a interface web e roda o teste imediatamente no terminal.
+  - -u 50: Define o pico máximo de 50 usuários simultâneos.
+  - -r 5: Define a taxa de subida (Spawn Rate). Sobe 5 novos usuários por segundo até atingir 50.
+  - -t 10m: O teste roda por 10 minutos e para sozinho.
+  - --host: Diz para o Locust qual é a URL do container Docker do seu backend Python.
+
 ---
 
 Comando | O que faz no Ambiente
