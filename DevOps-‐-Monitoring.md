@@ -27,6 +27,16 @@ Este documento estabelece os parâmetros e requisitos técnicos de **Monitoramen
   - Métrica Alvo de Sucesso (Método RED): A aplicação é considerada estável se mantiver a Taxa de Erros HTTP 5xx abaixo de 1% e a latência de entrega em percentil p95 abaixo de 200ms sob a carga normal estimada para o projeto.
   - Gestão de Massa de Testes: Os scripts do Locust incluídos no repositório devem utilizar URLs relativas apontando para o ambiente local (localhost) e dados de entrada (massa de teste) 100% fictícios, sendo proibida a inclusão de credenciais ou endpoints de produção no código versionado.
 
+#### 1.2.1 Endereços para acesso
+**Grafana:**
+  - http://localhost:3001
+ 
+**Prometheus:**
+  - http://localhost:9090
+
+**Locust:**
+  - http://localhost:8089 (Só funciona com o modo de execução com interface web)
+
 ---
 
 ### 1.3 Configuração do Ambiente de Testes
@@ -39,19 +49,57 @@ Abaixo está um exemplo das configurações utilizadas para realizar os testes.
 version: '3.8'
 
 services:
-  postgres_db:
-    image: postgres:15
+  # -------------------- Database --------------------
+  custom-mysql:
+    build:
+      context: ./mysql
+    container_name: mysql-db
+    environment:
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysqldata:/var/lib/mysql
     deploy:
       resources:
         limits:
           cpus: '1.0'
           memory: 1G
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
-  web_app:
-    build: ./backend
+  # -------------------- Backend --------------------
+  backend:
+    build:
+      context: ../django
+      dockerfile: ../deploy/backend/Dockerfile
+    container_name: django-app
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
     environment:
+      - DB_NAME=${MYSQL_DATABASE}
+      - DB_USER=${MYSQL_USER}
+      - DB_PASSWORD=${MYSQL_PASSWORD}
+      - DB_HOST=custom-mysql
+      - DB_PORT=3306
+      - RUN_SEED=${RUN_SEED:-false}
       - DATABASE_POOL_SIZE=5
       - LOG_LEVEL=INFO
+    depends_on:
+      custom-mysql:
+        condition: service_healthy
+    volumes:
+      - ../django:/app
     deploy:
       resources:
         limits:
