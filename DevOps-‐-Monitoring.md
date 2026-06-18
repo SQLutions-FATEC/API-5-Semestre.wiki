@@ -105,6 +105,16 @@ Comando | O que faz no Ambiente
 locust -f locustfile.py | Inicia o servidor web do Locust na porta padrão 8089.
 --headless -u 50 -r 5 -t 10m | Executa o teste de carga direto pelo terminal (sem interface gráfica), injetando 50 usuários com taxa de subida de 5 usuários por segundo, durante 10 minutos.
 
-1.7 Possibilidades de Escalonamento baseado nos resultados dos Testes
+---
+
+### 1.7 Possibilidades de Escalonamento baseado nos resultados dos Testes
 
 Os dados obtidos através do cruzamento entre Locust e Grafana servem para afunilar causas de gargalos para o modelo de arquitetura de nuvem da equipe, alguns gargalos comuns são:
+  - 1. Latência Alta + CPU 100% / Throttling   ──> Escalonamento Vertical (Mais CPU) ou Otimização de Código
+  - 2. Latência Alta + Pool de Banco no Teto   ──> Redesenho de Queries (N+1) ou Aumento Controlado do Pool
+  - 3. Latência Alta + RAM no Limite + Garbage Collector Ativo ──> Refatoração para Geradores (Yield) / Paginação de Dados
+
+#### 1.7.1 Testes executados
+A partir da volumetria máxima estável encontrada no pior cenário de hardware emulado (0.5 CPU / 512MB RAM), é possível aplicar algumas técnicas de escalonamento, por exemplo:
+    - Escalonamento Vertical: Se 0.5 vCPU suporta com segurança X requisições estáveis por segundo, a migração para instâncias de produção com vCPUs dedicadas deve seguir a proporção matemática estimada.
+    - Escalonamento Horizontal: Configuração de gatilhos (Triggers) de Auto-scaling em serviços de containers na nuvem (ex: AWS Fargate ou Azure Container Apps) para instanciar novos containers idênticos sempre que o monitoramento do Prometheus registrar CPU Throttling acima de um limite seguro por mais de 2 minutos.
