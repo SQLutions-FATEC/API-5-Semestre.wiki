@@ -7,7 +7,7 @@ Este documento detalha o papel e as responsabilidades operacionais de Monitorame
 ---
 
 <!-- Abaixo descreve qual é a dimensão do processo [ processo ou devops] -->
-## 1. Dimensão: **[Processo]** 
+## 1. Dimensão: **Processo** 
 
 ### 1.1 Fluxo de Trabalho
 * **Descrição da Rotina:**
