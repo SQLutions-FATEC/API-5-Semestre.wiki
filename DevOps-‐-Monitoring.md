@@ -9,13 +9,102 @@ Este documento estabelece os parâmetros e requisitos técnicos de **Monitoramen
 
 ### 1.1 Visão Geral do Ambiente
 * **Objetivo:**
-  - [Descreva o papel do Monitoramento no contexto de DevOps. Como ele contribui para garantir a observabilidade, a detecção rápida de falhas e a saúde contínua dos sistemas da equipe?]
+  - O ecossistema de Monitoramento e Testes de Carga utilizados para testar gargalos atua como a camada de observabilidade, garantia de resiliência e planejamento de capacidade da aplicação. A partir das tecnologias utilizadas teremos a capacidade de monitorar o comportamento do sistema sob estresse físico e lógico.
+  - Seu principal objetivo é identificar preventivamente gargalos de infraestrutura (CPU, Memória, Escrita em Disco) e concorrência (Bloqueio de Threads, Esgotamento de Pools de Banco de Dados) no backend Python. Através da emulação de restrições severas de hardware a partir de containers e da geração de tráfego sintético volumoso do locust, a equipe garante que o software seja resiliente o suficiente para operar com eficiência nas limitações de instâncias Free Tier na nuvem antes de atingir o ambiente de produção, além de apontar quando um escalonamento é necessário.
 
 ---
 
 ### 1.2 Parâmetros e Condições de Funcionamento
 * **Requisitos Técnicos:**
-  - [Mapeie as configurações, infraestrutura e condições essenciais para a observabilidade (ex: ferramentas de métricas, logs e tracing como Prometheus, Grafana, ELK ou Datadog, instrumentação do código e política de retenção de logs).]
+  - Métricas e Observabilidade: O ambiente utiliza o Prometheus como banco de dados temporal para raspagem (scraping) ativa de métricas expostas pela aplicação, e o Grafana para a renderização, consolidação e visualização de dashboards em tempo real para identificação de possíveis problemas com a saúde da aplicação.
+  - Geração de Carga (Estresse): A simulação de tráfego e usuários simultâneos é executada através do Locust, operando de forma isolada para não distorcer o consumo real de recursos da aplicação monitorada.
+  - Limitação de Recursos (Emulação de Hardware): Para simular a escassez de recursos de ambientes de nuvem de entrada (ex: AWS t3.micro), os containers Docker do projeto operam sob limites estritos de hardware extremamente baixos configurados via cgroups:
+    - Container do Backend (Python): Limitado ao teto de 0.5 vCPU e 512 MB de memória RAM.
+    - Container do Banco de Dados (Postgres): Limitado ao teto de 1.0 vCPU e 1 GB de memória RAM.
 
 * **Políticas de Automação e Segurança:**
-  - [Descreva as regras aplicadas para garantir a estabilidade e segurança (ex: configuração de alertas automatizados via PagerDuty/Slack, thresholds/limites críticos para CPU/Memória/Erros, controle de acesso aos dashboards e anonimização de dados sensíveis em logs).]
+  - Isolamento de Núcleos (CPU Affinity): Para testes locais eficientes em que o gerador de carga e a aplicação rodam na mesma máquina, é **Extremamente** recomendado o particionamento de threads do Docker (cpuset) para evitar que o Locust dispute ciclos de processamento com os containers principais, isso pode levar a testes extremamente inconsistentes e falhar em detectar gargalos corretamente.
+  - Métrica Alvo de Sucesso (Método RED): A aplicação é considerada estável se mantiver a Taxa de Erros HTTP 5xx abaixo de 1% e a latência de entrega em percentil p95 abaixo de 200ms sob a carga normal estimada para o projeto.
+  - Gestão de Massa de Testes: Os scripts do Locust incluídos no repositório devem utilizar URLs relativas apontando para o ambiente local (localhost) e dados de entrada (massa de teste) 100% fictícios, sendo proibida a inclusão de credenciais ou endpoints de produção no código versionado.
+
+---
+
+### 1.3 Configuração do Ambiente de Testes
+
+O arquivo de configuração centralizado que define os limites físicos do ambiente de testes é o docker-compose.yml.
+Abaixo está um exemplo das configurações utilizadas para realizar os testes.
+
+**Aviso:** O exemplo a seguir utiliza a cpu Ryzen 5 5600GT, adaptações para o processador utilizado localmente serão necessárias, explicarei a seguir o que cada linha importante faz para alteração manual do arquivo.
+```yaml
+version: '3.8'
+
+services:
+  postgres_db:
+    image: postgres:15
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+    cpuset: "4,5" 
+
+  web_app:
+    build: ./backend
+    environment:
+      - DATABASE_POOL_SIZE=5
+      - LOG_LEVEL=INFO
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    cpuset: "6,7"
+```
+---
+
+Diretiva | Função Técnica | Impacto no Diagnóstico de Gargalos
+-- | -- | --
+cpus: '0.5' | Limita o container Python a meio núcleo de CPU. | Permite validar se o código sofre com CPU Throttling ou processamento ineficiente de JSON/Dados.
+memory: 512M | Estipula o teto máximo de memória RAM do app. | Expõe vazamentos de memória (Memory Leaks) e picos de latência causados pelo comportamento do Garbage Collector do Python.
+DATABASE_POOL_SIZE=5 | Limita a quantidade de conexões ativas com o banco. | Simula a escassez do Free Tier e valida se as requisições estão empilhando por falta de conexão disponível.
+cpuset: "6,7" | Amarra o container a threads de hardware específicas. | Garante que o teste de estresse seja fiel e não sofra interferência de processos externos do sistema operacional.
+
+### 1.4 Estrutura de Pastas e Responsabilidades
+As pastas de importancia para o monitoramento ficam dentro da pasta deploy do repositório do backend do projeto, elas são:
+  - monitoring: Pasta principal para tudo relacionado a monitoramento do projeto
+  - prometheus: Configuração principal dos urls do prometheus
+  - grafana: Configurações principais para o grafana como, modelos em json para gráficos de monitoramento, fontes de alimentação de dados como prometheus e criação de pastas para importação dos dashboards.
+  - perfomance_tests: Configuração principal para o locust com os cenários de teste da aplicação
+
+---
+
+### 1.5 Métricas Obrigatórias de Monitoramento
+
+Para identificar com clareza a causa raiz de uma brusca queda de performance, o Dashboard do Grafana deve focar estritamente nas seguintes métricas coletadas pelo Prometheus:
+  - Rate (Taxa): Volume de requisições por segundo (RPS). Identifica anomalias e picos de tráfego.
+  - Errors (Erros): Volume e proporção de respostas HTTP 5xx. Indica que a aplicação quebrou sob pressão.
+  - Duration (Duração): Tempo de resposta medido em percentis p95 e p99. Revela a lentidão percebida pelos usuários mais afetados na fila de concorrência.
+  - CPU Throttling (container_cpu_cfs_throttled_periods_total): Indica se o Docker congelou a aplicação por estouro da cota de milissegundos de CPU configurada.
+  - Uso de Memória RAM: Revela o crescimento linear de consumo. Quedas e picos bruscos denunciam execuções agressivas e pesadas do Garbage Collector (GC).
+  - Esgotamento do Pool de Banco de Dados: Mede conexões ativas vs limite do pool. Linhas horizontais perfeitas no limite configurado indicam que a aplicação travou esperando liberação do banco.
+
+---
+
+### 1.6 Execução dos Testes de Carga
+
+Todos os comandos devem ser executados a partir do diretório onde o Locust está configurado.
+
+```bash
+# Isola as threads 8 a 11 do processador para rodar o gerador de estresse sem afetar a aplicação
+taskset -c 8-11 locust -f tests/performance/locustfile.py
+```
+---
+
+Comando | O que faz no Ambiente
+-- | --
+locust -f locustfile.py | Inicia o servidor web do Locust na porta padrão 8089.
+--headless -u 50 -r 5 -t 10m | Executa o teste de carga direto pelo terminal (sem interface gráfica), injetando 50 usuários com taxa de subida de 5 usuários por segundo, durante 10 minutos.
+
+1.7 Possibilidades de Escalonamento baseado nos resultados dos Testes
+
+Os dados obtidos através do cruzamento entre Locust e Grafana servem para afunilar causas de gargalos para o modelo de arquitetura de nuvem da equipe, alguns gargalos comuns são:
