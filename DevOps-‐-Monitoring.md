@@ -18,12 +18,11 @@ Este documento estabelece os parâmetros e requisitos técnicos de **Monitoramen
 * **Requisitos Técnicos:**
   - Métricas e Observabilidade: O ambiente utiliza o Prometheus como banco de dados temporal para raspagem (scraping) ativa de métricas expostas pela aplicação, e o Grafana para a renderização, consolidação e visualização de dashboards em tempo real para identificação de possíveis problemas com a saúde da aplicação.
   - Geração de Carga (Estresse): A simulação de tráfego e usuários simultâneos é executada através do Locust, operando de forma isolada para não distorcer o consumo real de recursos da aplicação monitorada.
-  - Limitação de Recursos (Emulação de Hardware): Para simular a escassez de recursos de ambientes de nuvem de entrada (ex: AWS t3.micro), os containers Docker do projeto operam sob limites estritos de hardware extremamente baixos configurados via cgroups:
+  - Limitação de Recursos (Emulação de Hardware): Para simular a escassez de recursos de ambientes de nuvem de entrada (ex: AWS t3.micro), os containers Docker do projeto podem ser modificados para operar sob limites estritos de hardware extremamente baixos configurados via cgroups:
     - Container do Backend (Python): Limitado ao teto de 0.5 vCPU e 512 MB de memória RAM.
     - Container do Banco de Dados (Postgres): Limitado ao teto de 1.0 vCPU e 1 GB de memória RAM.
 
 * **Políticas de Automação e Segurança:**
-  - Isolamento de Núcleos (CPU Affinity): Para testes locais eficientes em que o gerador de carga e a aplicação rodam na mesma máquina, é **Extremamente** recomendado o particionamento de threads do Docker (cpuset) para evitar que o Locust dispute ciclos de processamento com os containers principais, isso pode levar a testes extremamente inconsistentes e falhar em detectar gargalos corretamente.
   - Métrica Alvo de Sucesso (Método RED): A aplicação é considerada estável se mantiver a Taxa de Erros HTTP 5xx abaixo de 1% e a latência de entrega em percentil p95 abaixo de 200ms sob a carga normal estimada para o projeto.
   - Gestão de Massa de Testes: Os scripts do Locust incluídos no repositório devem utilizar URLs relativas apontando para o ambiente local (localhost) e dados de entrada (massa de teste) 100% fictícios, sendo proibida a inclusão de credenciais ou endpoints de produção no código versionado.
 
@@ -117,9 +116,39 @@ DATABASE_POOL_SIZE=5 | Limita a quantidade de conexões ativas com o banco. | Si
 ### 1.4 Estrutura de Pastas e Responsabilidades
 As pastas de importancia para o monitoramento ficam dentro da pasta deploy do repositório do backend do projeto, elas são:
   - monitoring: Pasta principal para tudo relacionado a monitoramento do projeto
+  - grafana: Configurações principais para o grafana como, modelos em json para gráficos de monitoramento (dashboards_models), fontes de alimentação (provisioning) de dados como prometheus e criação de pastas para importação dos dashboards.
+  - mysql_exporter: Configurações do exportador de métricas do mysql
+  - perfomance_tests: Configuração principal para o locust com os cenários de teste da aplicação, possui pastas de:
+    - smoke_tests: Roda um teste fixo de todos os endpoins por pouco tempo
+    - stress_tests: Essa pasta tem os arquivos para serem modificados e rodarem os testes de estresse por tempo prolongado.
   - prometheus: Configuração principal dos urls do prometheus
-  - grafana: Configurações principais para o grafana como, modelos em json para gráficos de monitoramento, fontes de alimentação de dados como prometheus e criação de pastas para importação dos dashboards.
-  - perfomance_tests: Configuração principal para o locust com os cenários de teste da aplicação
+
+```text
+├── monitoring
+│   ├── grafana
+│   │   ├── dashboards_models
+│   │   │   ├── Django_Dashboard.json
+│   │   │   └── MySQL_Dashboard.json
+│   │   ├── Dockerfile
+│   │   └── provisioning
+│   │       ├── dashboards
+│   │       │   └── dashboards.yaml
+│   │       └── datasources
+│   │           └── datasource.yaml
+│   ├── mysql-exporter
+│   │   ├── Dockerfile
+│   │   └── mysql-exporter.cnf
+│   ├── perfomance_tests
+│   │   ├── smoke_test
+│   │   │   ├── locust.conf
+│   │   │   └── locustfile.py
+│   │   └── stress_tests
+│   │       ├── locust.conf
+│   │       └── locustfile.py
+│   └── prometheus
+│       ├── Dockerfile
+│       └── prometheus.yml
+```
 
 ---
 
@@ -129,8 +158,6 @@ Para identificar com clareza a causa raiz de uma brusca queda de performance, o 
   - Rate (Taxa): Volume de requisições por segundo (RPS). Identifica anomalias e picos de tráfego.
   - Errors (Erros): Volume e proporção de respostas HTTP 5xx. Indica que a aplicação quebrou sob pressão.
   - Duration (Duração): Tempo de resposta medido em percentis p95 e p99. Revela a lentidão percebida pelos usuários mais afetados na fila de concorrência.
-  - CPU Throttling (container_cpu_cfs_throttled_periods_total): Indica se o Docker congelou a aplicação por estouro da cota de milissegundos de CPU configurada.
-  - Uso de Memória RAM: Revela o crescimento linear de consumo. Quedas e picos bruscos denunciam execuções agressivas e pesadas do Garbage Collector (GC).
   - Esgotamento do Pool de Banco de Dados: Mede conexões ativas vs limite do pool. Linhas horizontais perfeitas no limite configurado indicam que a aplicação travou esperando liberação do banco.
 
 ---
@@ -139,14 +166,11 @@ Para identificar com clareza a causa raiz de uma brusca queda de performance, o 
 
 Todos os comandos devem ser executados a partir do diretório onde o Locust está configurado.
 
-**Aviso:** Executado a partir do processador Ryzen 5600GT, Altere o numero de threads após o '-c' conforme seu próprio processador afim de garantir consistência nos testes e não ter concorrência entre processos.
-
 É possível rodar sem esta parte do comando mas os testes podem não ser consistentes
 
 #### 1.6.1 Modo interface gráfica
 ```bash
-# Isola as threads 8 a 11 do processador para rodar o gerador de estresse sem afetar a aplicação
-taskset -c 8-11 locust -f deploy/monitoring/performance_tests/locustfile.py
+locust -f deploy/monitoring/performance_tests/locustfile.py
 ```
 
 Explicação:
@@ -156,7 +180,7 @@ Abrir http://localhost:8089 no navegador para configurar o teste.
 
 #### 1.6.2 Modo sem interface
 ```bash
-taskset -c 8-11 locust -f deploy/monitoring/performance_tests/locustfile.py --headless -u 50 -r 5 -t 10m --host=http://localhost:8000
+locust -f deploy/monitoring/performance_tests/locustfile.py --headless -u 50 -r 5 -t 10m --host=http://localhost:8000
 ```
 
 Explicação das flags:
@@ -170,14 +194,14 @@ Explicação das flags:
 
 ### 1.7 Possibilidades de Escalonamento baseado nos resultados dos Testes
 
-Os dados obtidos através do cruzamento entre Locust e Grafana servem para afunilar causas de gargalos para o modelo de arquitetura de nuvem da equipe, alguns gargalos comuns são:
-  - 1. Latência Alta + CPU 100% / Throttling   ──> Escalonamento Vertical (Mais CPU) ou Otimização de Código
-  - 2. Latência Alta + Pool de Banco no Teto   ──> Redesenho de Queries (N+1) ou Aumento Controlado do Pool
-  - 3. Latência Alta + RAM no Limite + Garbage Collector Ativo ──> Refatoração para Geradores (Yield) / Paginação de Dados
+Os dados obtidos através do cruzamento entre as métricas de estresse do Locust e a telemetria de aplicação do Grafana servem para correlacionar o comportamento do software sob carga e validar o modelo de arquitetura de nuvem planejado pela equipe. O principal gargalo identificável através dos painéis atuais é:
+
+    Latência Alta + Pool de Banco no Teto: Identificado no monitoramento do MySQL quando as conexões ativas atingem o limite máximo configurado simultaneamente, gerando filas de espera na API. A solução envolve o redesenho de queries ineficientes (como o problema de consultas N+1) ou o aumento controlado do pool no backend, justificando diretamente a necessidade de transição de fases da nossa infraestrutura.
 
 #### 1.7.1 Testes executados
 
-A partir da volumetria máxima estável encontrada no pior cenário de hardware emulado (0.5 CPU / 512MB RAM), é possível aplicar algumas técnicas de escalonamento, por exemplo:
+A partir dos testes de fumaça e estresse executados localmente, validamos as premissas de escalabilidade contidas no Plano de Escalabilidade e Infraestrutura (SaaS Exclusivo) do projeto:
 
-  - Escalonamento Vertical: Se 0.5 vCPU suporta com segurança X requisições estáveis por segundo, a migração para instâncias de produção com vCPUs dedicadas deve seguir a proporção matemática estimada.S
-  - Escalonamento Horizontal: Configuração de gatilhos (Triggers) de Auto-scaling em serviços de containers na nuvem (ex: AWS Fargate ou Azure Container Apps) para instanciar novos containers idênticos sempre que o monitoramento do Prometheus registrar CPU Throttling acima de um limite seguro por mais de 2 minutos.
+  -  Validação da Operação Inicial (Fase 1): O monitoramento das conexões ativas do banco e o tempo de resposta da API sob carga controlada justificam a escolha inicial de 1x Tarefa no AWS ECS Fargate (1 vCPU / 3 GB RAM) e 1x AWS RDS MySQL (db.t4g.micro), garantindo estabilidade para o volume inicial de usuários sem desperdício financeiro.
+
+  -  Gatilhos para Escalabilidade Horizontal (Fases 2 e 3): Em vez de utilizarmos métricas brutas de hardware local, os gatilhos para o acionamento do balanceador de carga (ALB) e das regras de Auto Scaling no AWS Fargate serão orientados pelo tempo de resposta (latência) da API e volume de requisições por segundo (RPS) medidos na aplicação. Se a latência média ultrapassar o limite aceitável sob estresse, a nuvem clonará novos contêineres automaticamente para dividir o tráfego, conforme arquitetado no planejamento de negócios da plataforma Synthesi.
