@@ -12,11 +12,10 @@ Este documento detalha o papel e as responsabilidades operacionais de Monitorame
 ### 1.1 Fluxo de Trabalho
 * **Descrição da Rotina:**
 A rotina operacional de Engenharia de Performance e análise de gargalos deve ser utilizada em ciclos de encerramento de sprints ou logo após mudanças estruturais críticas em queries ORM, lógica de negócios complexa ou fluxos integrados com o banco de dados. O fluxo segue os seguintes passos operacionais:
-  - 1. Identificação e Mapeamento de Rotas Críticas: A equipe analisa o backlog/User stories e mapeia quais endpoints ou funcionalidades sofrerão o maior impacto de acessos simultâneos (ex: rotas que realizam escritas massivas, buscas complexas ou processamento pesado de dados).
+  - 1. Identificação e Mapeamento de Rotas Críticas: A equipe analisa o backlog/User stories e mapeia quais endpoints ou funcionalidades sofrerão o maior impacto de acessos simultâneos.
   - 2. Construção de Cenários de Usuário (Locust): O responsável operacional traduz o comportamento esperado do cliente final em ações de usuários virtuais no script do Locust, definindo caminhos comuns de acesso ao navegar pela aplicação e proporções de cliques por recurso.
-  - 3. Configuração do Ambiente Limitado Local: Antes de iniciar a simulação, a equipe valida se os containers locais do projeto estão operando sob os limites restritos de hardware estabelecidos e confere o isolamento de threads no processador daquele que vai realizar os testes para garantir a fidelidade do teste.
-  - 4. Execução e Monitoria: O teste de carga é iniciado com uma rampa progressiva de usuários (subida gradual) enquanto os painéis do Grafana são observados ativamente para identificar anomalias, picos de latência ou estouro de recursos físicos.
-  - 5. Análise de Ruptura e Registro: Ao atingir o ponto de quebra da aplicação (onde a latência estoura ou erros começam), o teste é encerrado. Os dados extraídos do Grafana e os relatórios do Locust são cruzados para documentar formalmente a capacidade atual do software.
+  - 3. Configuração do Ambiente Limitado Local: Antes de iniciar a simulação, a equipe valida se os containers locais do projeto estão operando sob os limites restritos de hardware para garantir a fidelidade do teste.
+  - 4. Execução e Monitoria Local: Desenvolvedores podem rodar o ambiente de monitoramento localmente em cenários de desenvolvimento para observar os painéis do Grafana e identificar anomalias, picos de latência ou gargalos em consultas SQL antes do deploy.
 
 ---
 
@@ -53,14 +52,14 @@ Em questão dos desenvolvedores, a equipe consegue obter visões analíticas lim
 
 ### 1.3 Entrega e Implementação
 * **Descrição do Fechamento:**
-  * A entrega da rotina de testes e validação de capacidade se concretiza quando os relatórios de performance são consolidados e as assinaturas de gargalo mapeadas são resolvidas em código ou transformadas em regras de escalonamento após analise da equipe e acordo com o cliente. A tarefa operacional é considerada finalizada quando o script do Locust representativo da funcionalidade é versionado e a capacidade máxima suportada pelo sistema é registrada na documentação de governança do repositório.
+  * A entrega da rotina de testes se concretiza quando os cenários de carga são consolidados e automatizados na esteira de desenvolvimento. A tarefa operacional é considerada finalizada quando o script do Locust representativo da funcionalidade é versionado e a estabilidade da API é homologada pelo sucesso da esteira de CI.
 
 * **Critérios de Aceite da Entrega:**
-  - O script de teste de estresse foi adicionado na pasta /deploy/monitoring/performance_tests/versions/{branch_name} sem conter quaisquer dados reais de credenciais ou chaves.
+  - O script de teste foi adicionado nas pastas correspondentes (smoke_test ou stress_tests) dentro do diretório de monitoramento do repositório.
 
-  - O ponto de quebra físico foi encontrado, medido e registrado em um README.md (ex: "A aplicação sob limite de 0.5 CPU atinge o teto operacional em X usuários simultâneos").
+  - O workflow do GitHub Actions executa o Locust em modo headless com sucesso, impedindo o merge de códigos que quebrem as rotas principais.
 
-  - O dashboard simplificado e limpo foi testado e seu arquivo JSON correspondente foi devidamente versionado no diretório correto de monitoramento.
+  - Os modelos JSON dos dashboards do Grafana estão devidamente versionados para importação e uso da equipe.
 
 ---
 
@@ -70,4 +69,3 @@ A garantia de qualidade e mitigação de erros no processo de monitoramento oper
   * Isolamento Total contra Ambientes Produtivos: A execução de testes de estresse ou picos de carga é terminantemente proibida contra ambientes de produção ou servidores de Free Tier ativos em nuvem, prevenindo incidentes de indisponibilidade real e estouros de custos.
   * Uso de Massa de Dados Controlada e Fictícia: Os dados consumidos ou enviados pelo Locust em rotinas de alta carga são gerados artificialmente ou limpos, evitando poluir ambientes de homologação ou vazar informações reais de entidades do sistema.
   * Revisão e Verificação de Dashboards: Revisão crítica humana e Review sobre os modelos JSON de painéis do Grafana para remover métricas duplicadas, redundantes ou poluídas caso sejam adicionadas novos gráficos, assegurando que apenas os indicadores vitais façam parte da tela de visualização principal da equipe.
-  * Nível Correto de Verbosidade dos Logs de Teste: O monitoramento operacional exige que o nível de verbosidade de logs da aplicação seja alterado para INFO ou WARNING durante o estresse, impedindo que o excesso de escrita em console mascare os resultados de CPU reais com gargalos de I/O de disco locais.
