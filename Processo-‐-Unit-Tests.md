@@ -1,5 +1,5 @@
 <!-- Em nome da prática / função se especifica se é Processo ou DevOps -->
-# Template de Documentação – Testes unitários | SQLutions
+# Testes unitários | SQLutions
 
 ## Introdução
 Este documento detalha o papel e as responsabilidades operacionais de Testes unitários dentro da equipe SQLutions.
