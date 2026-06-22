@@ -30,10 +30,12 @@ Reúne orientações para padronizar o desenvolvimento, melhorar a organização
 * [Documentation](https://github.com/SQLutions-FATEC/API-5-Semestre/wiki/Processo-%E2%80%90-Documentation)
 * [Integrated Tests](https://github.com/SQLutions-FATEC/API-5-Semestre/wiki/Processo-%E2%80%90-Integrated-Tests)
 * [Monitoring](https://github.com/SQLutions-FATEC/API-5-Semestre/wiki/Processo-%E2%80%90-Monitoring)
+* [Escalonamento](https://github.com/SQLutions-FATEC/API-5-Semestre/wiki/Processo-%E2%80%90-Escalonamento)
 * [Requirement Tracking](https://github.com/SQLutions-FATEC/API-5-Semestre/wiki/Processo-%E2%80%90-Requirement-Tracking)
 * [Unit Tests](https://github.com/SQLutions-FATEC/API-5-Semestre/wiki/Processo-%E2%80%90-Unit-Tests)
 * [Commit Pattern Rules](https://github.com/SQLutions-FATEC/API-5-Semestre/wiki/Processo---Commit-Pattern-Rules)
 * [Team Rules](https://github.com/SQLutions-FATEC/API-5-Semestre/wiki/Processo---Team-Rules)
+* [Code Quality](https://github.com/SQLutions-FATEC/API-5-Semestre/wiki/Processo-%E2%80%90-Code-Quality)
 * **Back-end Technical Documentation**:
   * [Project Setup & Run (Django/README)](https://github.com/SQLutions-FATEC/API-5-Semestre-Backend/blob/main/README.md)
   * [API Endpoints Specification](https://github.com/SQLutions-FATEC/API-5-Semestre-Backend/blob/main/django/api/api-endpoints.md)
