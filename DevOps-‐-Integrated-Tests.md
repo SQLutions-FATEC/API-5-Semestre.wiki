@@ -4,197 +4,164 @@
 
 Este documento estabelece os parâmetros e requisitos técnicos dos Testes de Integração dentro da dimensão de DevOps da equipe SQLutions.
 
----
-
-## 1. Dimensão: DevOps
-
-### 1.1 Visão Geral do Ambiente
-
-**Objetivo:**
-
-Os Testes de Integração atuam como a segunda camada de validação automatizada dentro da esteira de Integração Contínua (CI), complementando os Testes Unitários. Enquanto os testes unitários validam funções e componentes de forma isolada, os Testes de Integração verificam a comunicação real entre as camadas da aplicação.
-
-Seu principal objetivo é garantir que os endpoints da API Django processem requisições HTTP corretamente, interajam adequadamente com o banco de dados MySQL e retornem resultados consistentes ao usuário.
-
-Ao serem executados automaticamente durante a validação de Pull Requests, os Testes de Integração ajudam a identificar problemas de comunicação entre API, modelos e banco de dados antes que alterações cheguem aos ambientes de homologação e produção.
+Os Testes de Integração são responsáveis por validar o funcionamento completo da aplicação Django em conjunto com o banco de dados MySQL, garantindo que os fluxos entre API, persistência e regras de negócio funcionem de forma consistente em um ambiente isolado e reproduzível.
 
 ---
 
-### 1.2 Parâmetros e Condições de Funcionamento
+# 1. Dimensão: DevOps
 
-#### Requisitos Técnicos
+## 1.1 Visão Geral do Ambiente
 
-* **Ecossistema Backend:** A infraestrutura de testes é baseada no ecossistema `pytest`, operando em conjunto com o plugin `pytest-django` para integração nativa com o framework Django 5.2 e o interpretador Python 3.12. O rastreamento de cobertura é realizado através de `pytest-cov` e `coverage`.
+Os Testes de Integração atuam como a camada de validação entre a aplicação e o banco de dados.
 
-* **Banco de Dados de Teste:** O ambiente utiliza um banco de dados MySQL 8.4 temporário e isolado, provisionado automaticamente antes da execução dos testes. Todas as migrations da aplicação são aplicadas no banco temporário, que é destruído ao final da execução.
+Enquanto testes unitários validam componentes isolados, os testes de integração verificam o comportamento real da aplicação, incluindo:
 
-* **Ambiente de Execução:** Os Testes de Integração são executados automaticamente na mesma esteira de CI definida pela equipe DevOps, com provisionamento adicional de um banco MySQL temporário para validação da persistência dos dados.
+- Requisições HTTP via Django Test Client
+- Execução de queries no MySQL
+- Aplicação de *migrations*
+- Validação de regras de negócio em cenários completos
 
----
 
-#### Políticas de Automação
-
-* **Isolamento Obrigatório de Dados:** Cada teste deve ser completamente autossuficiente. Todos os dados necessários para execução devem ser criados no próprio teste ou carregados por fixtures. Nenhum teste pode depender de dados criados por outros testes.
-
-* **Tempo Limite de Execução (Timeout):** Devido ao uso de banco de dados real e requisições HTTP internas, a suíte completa de Testes de Integração deve manter tempo de execução inferior a **10 minutos**.
-
-* **Cobertura e Aprovação em CI:** Os Testes de Integração participam da cobertura global auditada pela equipe DevOps e devem ser executados com sucesso para aprovação dos Pull Requests conforme as políticas definidas para o projeto.
+O objetivo principal é garantir que a aplicação funcione corretamente quando todos os seus componentes estão integrados.
 
 ---
 
-### 1.3 Configuração do Ambiente
+## 1.2 Parâmetros e Condições de Funcionamento
 
-O arquivo de configuração central dos testes é o `pytest.ini`, localizado em `django/`. Ele foi configurado pelo DevOps e **não deve ser alterado sem alinhamento com o responsável DevOps**.
+### Requisitos técnicos
 
-```ini
-[pytest]
-DJANGO_SETTINGS_MODULE = api.settings
-python_files = tests.py test_*.py *_tests.py
-django_find_project = true
+**Backend:**
+- Python 3.12
+- Django 5.2
+- pytest + pytest-django
+- pytest-cov para cobertura
 
-markers =
-    integration: testes que validam comunicação entre API e banco de dados
-    unit: testes unitários isolados sem banco de dados
-
-addopts = -v --cov=api --cov-report=term-missing
-
-testpaths = api/tests api/tests_unit
-```
-
-#### O que cada diretiva faz
-
-| Diretiva                 | Função                                                     |
-| ------------------------ | ---------------------------------------------------------- |
-| `DJANGO_SETTINGS_MODULE` | Aponta para o `settings.py` da aplicação                   |
-| `markers`                | Registra oficialmente os marcadores `integration` e `unit` |
-| `addopts`                | Aplica saída detalhada e cobertura automaticamente         |
-| `testpaths`              | Define as pastas onde o pytest procura os testes           |
+**Banco de dados:**
+- MySQL 8.4 em container isolado
+- Ambiente descartável por execução
+- Migrations aplicadas automaticamente antes dos testes
 
 ---
 
-### 1.4 Estrutura de Pastas e Responsabilidades
+### Ambiente de execução
 
-```text
+O ambiente de testes é totalmente isolado via Docker e executa:
+
+1. Inicialização do MySQL de teste
+2. Healthcheck do banco
+3. Execução de migrations
+4. Execução dos testes de integração
+5. Geração de relatório de cobertura
+6. Encerramento do ambiente
+
+---
+
+## 1.3 Políticas de execução
+
+### Isolamento e independência
+
+Os testes devem ser independentes e reprodutíveis.
+
+Cada teste deve:
+- Criar seus próprios dados ou utilizar fixtures controladas
+- Não depender de estado de outros testes
+- Ser executável isoladamente
+
+---
+
+### Tempo de execução
+
+A suíte de testes deve manter execução eficiente mesmo com banco de dados real, garantindo tempo adequado para execução em ambiente Docker.
+
+---
+
+### Cobertura de código
+
+A cobertura é gerada sobre o código de produção (API e ETL), não incluindo arquivos de teste.
+
+---
+
+## 1.4 Estrutura de pastas
+
+
 django/
-├── pytest.ini
 └── api/
-    ├── tests/
-    │   ├── __init__.py
-    │   └── test_*.py
-    ├── tests_unit/
-    │   ├── __init__.py
-    │   ├── testing_guide.md
-    │   └── test_unit_*.py
-    └── fixtures/
-        ├── compras_golden.json
-        ├── evolucao_gastos_golden.json
-        └── fornecedores.json
-```
+├── tests/ → testes de integração
+├── tests_unit/ → testes unitários
+└── fixtures/ → dados de apoio para testes
 
-| Pasta             | Tipo de teste | Usa banco real | Marcador obrigatório       |
-| ----------------- | ------------- | -------------- | -------------------------- |
-| `api/tests/`      | Integração    | ✅ Sim          | `@pytest.mark.integration` |
-| `api/tests_unit/` | Unitário      | ❌ Não          | `@pytest.mark.unit`        |
-
-> Testes fora da pasta correta podem não ser identificados adequadamente pelos filtros utilizados na esteira de CI.
 
 ---
 
-### 1.5 Marcadores Obrigatórios
-
-Toda classe de teste deve declarar o marcador correspondente ao tipo de teste executado.
-
-#### Testes de Integração
-
-```python
-import pytest
-from django.test import TestCase
-
-@pytest.mark.integration
-class NomeDoRecursoIntegrationTest(TestCase):
-    pass
-```
-
-#### Testes Unitários
-
-```python
-import pytest
-
-@pytest.mark.unit
-class NomeDoRecursoUnitTest:
-    pass
-```
-
----
-
-### 1.6 Execução dos Testes
+## 1.5 Execução dos testes
 
 Todos os comandos devem ser executados a partir da pasta `django/`.
 
-```bash
-cd django
+### Execução completa (ambiente local)
+
+```js
+pytest
 ```
 
-| Comando                                             | O que faz                           |
-| --------------------------------------------------- | ----------------------------------- |
-| `pytest -m integration`                             | Executa apenas testes de integração |
-| `pytest -m unit`                                    | Executa apenas testes unitários     |
-| `pytest`                                            | Executa toda a suíte de testes      |
-| `pytest api/tests/test_alertas.py`                  | Executa um arquivo específico       |
-| `pytest -m integration --collect-only`              | Lista os testes sem executá-los     |
-| `pytest -m integration --cov=api --cov-report=html` | Gera relatório HTML de cobertura    |
-
-O relatório HTML de cobertura é gerado em:
-
-```text
-htmlcov/index.html
+### Execução de testes de integração
+```js
+pytest api/tests/ etl/tests/test_extraction.py -v
 ```
 
-permitindo a análise detalhada da cobertura dos endpoints e fluxos testados.
-
----
-
-### 1.7 Comportamento Automático do Ambiente
-
-O ambiente gerencia automaticamente os seguintes processos:
-
-| Evento                           | Momento                      |
-| -------------------------------- | ---------------------------- |
-| Banco de dados temporário criado | Antes da execução dos testes |
-| Migrations aplicadas             | Antes da execução dos testes |
-| Dados revertidos                 | Após cada teste              |
-| Banco temporário destruído       | Após o término da execução   |
-
----
-
-### 1.8 Fixtures Disponíveis
-
-Fixtures são arquivos JSON utilizados para pré-carregar dados de teste no banco temporário.
-
-| Arquivo                                | Conteúdo                        |
-| -------------------------------------- | ------------------------------- |
-| `fixtures/fornecedores.json`           | Dados de fornecedores           |
-| `fixtures/compras_golden.json`         | Dados de compras para validação |
-| `fixtures/evolucao_gastos_golden.json` | Dados de evolução de gastos     |
-
-Exemplo de utilização:
-
-```python
-from django.test import TestCase
-
-class NomeIntegrationTest(TestCase):
-    fixtures = [
-        'api/fixtures/compras_golden.json'
-    ]
+### Execução com cobertura
+```js
+pytest api/tests/ etl/tests/test_extraction.py \
+  --cov=api --cov=etl \
+  --cov-report=term-missing \
+  --cov-report=xml
 ```
 
-O uso de fixtures reduz a necessidade de criação manual de grandes volumes de dados durante o `setUp`.
+## 1.6 Comportamento do ambiente
+| Etapa                | Descrição                       |
+| -------------------- | ------------------------------- |
+| Criação do banco     | Container MySQL é iniciado      |
+| Migrations           | Estrutura do banco é aplicada   |
+| Execução dos testes  | API + ETL são validados         |
+| Geração de cobertura | Relatório de qualidade é criado |
+| Finalização          | Ambiente é destruído            |
 
----
+## 1.7 Fixtures
 
-### 1.9 Resultados da Execução
+Fixtures são utilizados para fornecer dados consistentes durante os testes.
 
-Os Testes de Integração são executados automaticamente durante a validação dos Pull Requests juntamente com os demais checks da esteira de CI.
+Exemplo:
 
-A aprovação do Pull Request depende da conclusão bem-sucedida da suíte de testes e do atendimento aos critérios de qualidade definidos pela equipe DevOps.
+```js
+class ComprasIntegrationTest(TestCase):
+    fixtures = ['api/fixtures/compras_golden.json']
+```
 
+
+Benefícios:
+
+- Redução de setup manual
+- Reprodutibilidade de cenários
+- Padronização de dados de teste
+
+### 1.8 Resultado esperado
+
+Ao final da execução:
+
+- Todos os testes devem passar
+- Banco deve ser criado e destruído corretamente
+- Cobertura deve ser gerada automaticamente
+- Nenhuma dependência externa é necessária além do Docker
+
+## 1.9 Papel no ciclo DevOps
+
+O ambiente de integração representa o ponto central de validação do sistema.
+
+O desenvolvedor implementa e mantém o código com testes automatizados, enquanto a validação ocorre continuamente através do ambiente de integração, que executa os testes em um banco de dados real e isolado.
+
+Este processo garante que alterações não quebrem fluxos críticos antes de chegarem a ambientes superiores.
+
+### 1.10 Conclusão
+
+Os Testes de Integração garantem a confiabilidade do sistema ao validar o comportamento real da aplicação em conjunto com o banco de dados.
+
+O uso de Docker garante isolamento, reprodutibilidade e consistência entre ambientes, tornando o processo previsível e padronizado dentro do ciclo DevOps.
